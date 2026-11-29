@@ -103,6 +103,21 @@ void drawGlassTank() {
 }
 
 void display() {
+    // Day or night colours (background and fog must match)
+    GLfloat bgColor[4];
+    if (isNight) {
+        bgColor[0] = 0.01f; bgColor[1] = 0.02f; bgColor[2] = 0.06f; bgColor[3] = 1.0f;
+    } else {
+        bgColor[0] = 0.05f; bgColor[1] = 0.15f; bgColor[2] = 0.30f; bgColor[3] = 1.0f;
+    }
+    glClearColor(bgColor[0], bgColor[1], bgColor[2], bgColor[3]);
+    glFogfv(GL_FOG_COLOR, bgColor);
+
+    // Night: dimmer light
+    GLfloat diffuse[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+    if (isNight) { diffuse[0] = 0.45f; diffuse[1] = 0.5f; diffuse[2] = 0.6f; }
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
+
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glLoadIdentity();
 
@@ -125,14 +140,15 @@ void display() {
     drawPlants();
     for (auto& fish : schoolOfFish) fish.draw();
 
-    // 2) Transparent water surface
-    drawWaterSurface();
+    // 2) Bubbles before water, so they show through the surface
+    glDepthMask(GL_FALSE);
+    drawBubbles();
+    drawWaterSurface();   // this resets depth mask to TRUE at its end
+    glDepthMask(GL_FALSE);
 
     // 3) Other transparent objects: do not write depth
-    glDepthMask(GL_FALSE);
     drawLightRays();
     drawParticles();
-    drawBubbles();
     drawGlassTank();
     glDepthMask(GL_TRUE);
 
@@ -159,6 +175,7 @@ void keyboard(unsigned char key, int, int) {
     switch (key) {
         case 27: exit(0); break;
         case ' ': isPaused = !isPaused; break;
+        case 'n': case 'N': isNight = !isNight; break;
         case 'r': case 'R': cameraAngleX = 20.0f; cameraAngleY = 45.0f; cameraDistance = 22.0f; break;
         case '=': case '+': cameraDistance -= 1.0f; if (cameraDistance < 5.0f) cameraDistance = 5.0f; break;
         case '-': case '_': cameraDistance += 1.0f; if (cameraDistance > 50.0f) cameraDistance = 50.0f; break;
@@ -171,11 +188,13 @@ void mouseButton(int button, int state, int x, int y) {
         isDraggingCamera = (state == GLUT_DOWN);
         lastMouseX = x;
         lastMouseY = y;
-    } else if (button == 3 && state == GLUT_DOWN) {
-        cameraDistance = std::max(cameraDistance - 1.0f, 5.0f);
-    } else if (button == 4 && state == GLUT_DOWN) {
-        cameraDistance = std::min(cameraDistance + 1.0f, 50.0f);
     }
+    glutPostRedisplay();
+}
+
+void mouseWheel(int wheel, int direction, int x, int y) {
+    if (direction > 0) cameraDistance = std::max(cameraDistance - 1.0f, 5.0f);
+    else               cameraDistance = std::min(cameraDistance + 1.0f, 50.0f);
     glutPostRedisplay();
 }
 
@@ -227,6 +246,7 @@ int main(int argc, char** argv) {
     glutKeyboardFunc(keyboard);
     glutSpecialFunc(specialKeys);
     glutMouseFunc(mouseButton);
+    glutMouseWheelFunc(mouseWheel);
     glutMotionFunc(mouseMotion);
     glutTimerFunc(16, update, 0);
     glutMainLoop();
