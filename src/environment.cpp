@@ -2,14 +2,14 @@
 #include <cmath>
 #include <cstdlib>
 
-static float randomX() { return ((rand() % 100) / 100.0f * TANK_WIDTH) - TANK_WIDTH / 2; }
-static float randomZ() { return ((rand() % 100) / 100.0f * TANK_DEPTH) - TANK_DEPTH / 2; }
+static float randomX() { return ((float)rand() / RAND_MAX) * TANK_WIDTH - TANK_WIDTH / 2; }
+static float randomZ() { return ((float)rand() / RAND_MAX) * TANK_DEPTH - TANK_DEPTH / 2; }
 
 void initEnvironment() {
     for (int i = 0; i < 50; i++) {
         Bubble b;
         b.x = randomX();
-        b.y = ((rand() % 100) / 100.0f * WATER_LEVEL);
+        b.y = ((float)rand() / RAND_MAX) * WATER_LEVEL;
         b.z = randomZ();
         b.speed = 1.0f + (rand() % 20) / 10.0f;
         b.size = 0.05f + (rand() % 10) / 100.0f;
@@ -43,6 +43,12 @@ void updateBubbles(float dt) {
 
 void drawSandBottom() {
     GLfloat sandColor[] = { 0.7f, 0.7f, 0.5f, 1.0f };
+    GLfloat noSpec[]    = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+    // Reset specular so sand does not inherit the water's shine
+    glMaterialfv(GL_FRONT, GL_SPECULAR, noSpec);
+    glMaterialf(GL_FRONT, GL_SHININESS, 0.0f);
+
     glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, sandColor);
     glBegin(GL_QUADS);
     glNormal3f(0.0f, 1.0f, 0.0f);
@@ -68,6 +74,11 @@ void drawRocks() {
         {-2.6f, -6.5f, 0.35f, 2}, { 2.2f, -6.4f, 0.42f, 1}
     };
 
+    // Reset specular once for all rocks
+    GLfloat noSpec[] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    glMaterialfv(GL_FRONT, GL_SPECULAR, noSpec);
+    glMaterialf(GL_FRONT, GL_SHININESS, 0.0f);
+
     for (const Rock& rock : rocks) {
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, rockColors[rock.color]);
         glPushMatrix();
@@ -83,6 +94,7 @@ void drawPlants() {
     glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, plantColor);
     GLfloat noSpecular[] = { 0.0f, 0.0f, 0.0f, 1.0f };
     glMaterialfv(GL_FRONT, GL_SPECULAR, noSpecular);
+    glMaterialf(GL_FRONT, GL_SHININESS, 0.0f);
 
     for (const auto& p : plants) {
         glPushMatrix();
@@ -105,7 +117,7 @@ void drawBubbles() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     GLfloat bubbleColor[] = { 0.9f, 0.95f, 1.0f, 0.4f };
-    GLfloat bubbleSpec[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+    GLfloat bubbleSpec[]  = { 1.0f, 1.0f, 1.0f, 1.0f };
     glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, bubbleColor);
     glMaterialfv(GL_FRONT, GL_SPECULAR, bubbleSpec);
     glMaterialf(GL_FRONT, GL_SHININESS, 120.0f);
@@ -170,10 +182,10 @@ static void drawLightRibbon(float centerX, float centerZ, float phase, bool hori
                 float topFade = clamp01(t / 0.12f);
                 float bottomFade = 1.0f - t;
 
-float nightFactor = isNight ? 0.35f : 1.0f;
+                float nightFactor = isNight ? 0.35f : 1.0f;
 
-float alpha = 0.10f * brightness * sideFade *
-              topFade * bottomFade * nightFactor;
+                float alpha = 0.10f * brightness * sideFade *
+                              topFade * bottomFade * nightFactor;
                 glColor4f(0.65f, 0.85f, 1.0f, alpha);
                 glVertex3f(x, y, z);
             }

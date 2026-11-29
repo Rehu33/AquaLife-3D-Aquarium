@@ -3,6 +3,9 @@
 #include <cmath>
 #include <cstdlib>
 
+// Set to false if the scale texture causes problems.
+static const bool USE_SCALE_TEXTURE = true;
+
 // ---------- small helpers ----------
 
 static float lerpf(float a, float b, float t) { return a + (b - a) * t; }
@@ -58,7 +61,7 @@ FishSpecies speciesTallStriped() {
     s.stripeCount = 6;
     s.stripeHalfWidth = 0.028f;
     s.tailFork = 0.30f;
-    s.dorsalHeight = 0.85f;
+    s.dorsalHeight = 0.60f;       // was 0.85, smaller fin
     return s;
 }
 
@@ -107,10 +110,10 @@ FishSpecies speciesBlueStriped() {
     setRGB(s.accent, 0.20f, 0.30f, 0.55f);
     s.heightScale = 1.05f;
     s.widthScale = 0.85f;
-    s.stripeCount = 5;
+    s.stripeCount = 3;            // was 5, fewer stripes
     s.stripeHalfWidth = 0.035f;
     s.tailFork = 0.30f;
-    s.dorsalHeight = 0.60f;
+    s.dorsalHeight = 0.45f;       // was 0.60, smaller fin
     return s;
 }
 
@@ -163,9 +166,9 @@ V3 bodyNormal(float u, float v, float phase, float heightScale, float widthScale
     float va = v - e, vb = v + e;
 
     V3 Pu = v3scale(v3sub(bodyPoint(ub, v, phase, heightScale, widthScale),
-                          bodyPoint(ua, v, phase, heightScale, widthScale)), 1.0f / (ub - ua));
+                        bodyPoint(ua, v, phase, heightScale, widthScale)), 1.0f / (ub - ua));
     V3 Pv = v3scale(v3sub(bodyPoint(u, vb, phase, heightScale, widthScale),
-                          bodyPoint(u, va, phase, heightScale, widthScale)), 1.0f / (vb - va));
+                        bodyPoint(u, va, phase, heightScale, widthScale)), 1.0f / (vb - va));
     V3 n = v3cross(Pu, Pv);
 
     V3 P = bodyPoint(u, v, phase, heightScale, widthScale);
@@ -182,6 +185,90 @@ V3 bodyNormal(float u, float v, float phase, float heightScale, float widthScale
 static float tailLength(float a, float fork) {
     float edge = 1.0f - std::fabs(a);
     return 1.25f * (1.0f - fork * edge * edge);
+}
+
+// ---------- Scale texture (Step C) ----------
+
+// Grey scale-pattern texture, built once in code. No image file needed.
+static GLuint scaleTexture() {
+    static GLuint tex = 0;
+    if (tex) return tex;
+
+    const int N = 64, CELL = 16;
+    static unsigned char img[N * N * 3];
+
+    for (int y = 0; y < N; y++) {
+        for (int x = 0; x < N; x++) {
+            int row = y / CELL;
+            float ox = (row % 2) ? CELL * 0.5f : 0.0f;   // alternate rows are offset
+            float lx = std::fmod(x + ox, (float)CELL) / CELL;
+            float ly = (y % CELL) / (float)CELL;
+            float d = std::sqrt((lx - 0.5f) * (lx - 0.5f) + ly * ly);
+            float shade = 0.85f + 0.15f * clamp01((d - 0.35f) / 0.15f);
+            unsigned char c = (unsigned char)(shade * 255.0f);
+            int i = (y * N + x) * 3;
+            img[i] = img[i + 1] = img[i + 2] = c;
+        }
+    }
+
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, N, N, 0, GL_RGB, GL_UNSIGNED_BYTE, img);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    return tex;
+}
+
+// ---------- Mouth and gill cover (Step D) ----------
+
+// Moves a body point slightly outward so the line does not flicker on the body.
+static V3 pushOut(V3 p, float u, float phase, float amount) {
+    float centre = lateralOffset(u, phase);
+    p.z = centre + (p.z - centre) * amount;
+    return p;
+}
+
+static void drawHeadDetails(float phase, const FishSpecies& st) {
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glLineWidth(1.5f);
+
+    // Mouth: a short dark line at the front of each side of the head.
+    glColor4f(0.12f, 0.04f, 0.04f, 0.9f);
+    for (int s = 0; s < 2; s++) {
+        float v = (s == 0) ? -0.12f : (float)M_PI + 0.12f;
+        glBegin(GL_LINE_STRIP);
+        for (int i = 0; i <= 6; i++) {
+            float u = 0.004f + 0.07f * i / 6.0f;
+            V3 p = bodyPoint(u, v, phase, st.heightScale, st.widthScale);
+            p = pushOut(p, u, phase, 1.03f);
+            glVertex3f(p.x, p.y, p.z);
+        }
+        glEnd();
+    }
+
+    // Gill cover edge: a curved line behind the eye, bulging toward the tail.
+    glColor4f(0.05f, 0.05f, 0.08f, 0.45f);
+    for (int s = 0; s < 2; s++) {
+        glBegin(GL_LINE_STRIP);
+        for (int i = 0; i <= 12; i++) {
+            float t = -1.0f + 2.0f * i / 12.0f;
+            float u = 0.19f + 0.03f * (1.0f - t * t);
+            float vv = t * 0.8f;
+            float v = (s == 0) ? vv : (float)M_PI - vv;
+            V3 p = bodyPoint(u, v, phase, st.heightScale, st.widthScale);
+            p = pushOut(p, u, phase, 1.03f);
+            glVertex3f(p.x, p.y, p.z);
+        }
+        glEnd();
+    }
+
+    glLineWidth(1.0f);
+    glEnable(GL_LIGHTING);
 }
 
 // ---------- Fish class ----------
@@ -256,14 +343,14 @@ void Fish::applyVertexColor(float u, float v) const {
     float c[3];
     for (int k = 0; k < 3; k++) c[k] = lerpf(style.belly[k], style.body[k], dorsal);
 
-    // vertical stripes
+    // vertical stripes (softer than before)
     for (int s = 0; s < style.stripeCount; s++) {
         float center = (style.stripeCount == 1)
             ? 0.50f
             : 0.24f + 0.52f * s / (float)(style.stripeCount - 1);
         float m = 1.0f - std::fabs(u - center) / style.stripeHalfWidth;
         if (m > 0.0f) {
-            m = smooth(m) * 0.85f;
+            m = smooth(m) * 0.45f;   // was 0.85
             for (int k = 0; k < 3; k++) c[k] = lerpf(c[k], style.accent[k], m);
         }
     }
@@ -287,6 +374,11 @@ void Fish::drawBody(float phase) {
     glEnable(GL_COLOR_MATERIAL);
     glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
+    if (USE_SCALE_TEXTURE) {
+        glBindTexture(GL_TEXTURE_2D, scaleTexture());
+        glEnable(GL_TEXTURE_2D);
+    }
+
     for (int i = 0; i < slices; i++) {
         float u1 = (float)i / slices;
         float u2 = (float)(i + 1) / slices;
@@ -294,22 +386,26 @@ void Fish::drawBody(float phase) {
         glBegin(GL_QUAD_STRIP);
         for (int j = 0; j <= stacks; j++) {
             float v = (float)j / stacks * 2.0f * (float)M_PI;
+            float tv = v / (2.0f * (float)M_PI) * 4.0f;
 
             V3 n1 = bodyNormal(u1, v, phase, style.heightScale, style.widthScale);
             V3 p1 = bodyPoint(u1, v, phase, style.heightScale, style.widthScale);
             applyVertexColor(u1, v);
             glNormal3f(n1.x, n1.y, n1.z);
+            if (USE_SCALE_TEXTURE) glTexCoord2f(u1 * 6.0f, tv);
             glVertex3f(p1.x, p1.y, p1.z);
 
             V3 n2 = bodyNormal(u2, v, phase, style.heightScale, style.widthScale);
             V3 p2 = bodyPoint(u2, v, phase, style.heightScale, style.widthScale);
             applyVertexColor(u2, v);
             glNormal3f(n2.x, n2.y, n2.z);
+            if (USE_SCALE_TEXTURE) glTexCoord2f(u2 * 6.0f, tv);
             glVertex3f(p2.x, p2.y, p2.z);
         }
         glEnd();
     }
 
+    if (USE_SCALE_TEXTURE) glDisable(GL_TEXTURE_2D);
     glDisable(GL_COLOR_MATERIAL);
 }
 
@@ -456,11 +552,12 @@ void Fish::drawPectoralFins(float phase) {
 }
 
 // Forked tail with thin dark rays.
-// Forked tail with thin dark rays.
 void Fish::drawTail() {
     const int n = 16;
     const float spread = 0.6f;   // smaller = shorter tail height
     const float lengthScale = 0.8f;
+
+    glColor3f(style.fin[0], style.fin[1], style.fin[2]);
 
     glBegin(GL_TRIANGLE_FAN);
     glNormal3f(0.0f, 0.0f, 1.0f);
@@ -486,6 +583,7 @@ void Fish::drawTail() {
     glEnd();
     glEnable(GL_LIGHTING);
 }
+
 void Fish::draw() {
     glPushMatrix();
     glTranslatef(x, y, z);
@@ -498,6 +596,7 @@ void Fish::draw() {
 
     drawBody(wavePhase);
     drawEyes(wavePhase);
+    drawHeadDetails(wavePhase, style);       // Step D: mouth and gill
 
     setFinMaterial(style.fin[0], style.fin[1], style.fin[2]);
     drawDorsalFin(wavePhase);
