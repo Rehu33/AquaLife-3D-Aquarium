@@ -17,6 +17,7 @@ extern const float WATER_LEVEL;
 // ---------- Shared state ----------
 extern float globalTime;
 extern bool isPaused;
+extern bool isNight;
 
 // ---------- Shared data types ----------
 struct Bubble { float x, y, z, speed, size, wobbleOffset; };

@@ -170,8 +170,10 @@ static void drawLightRibbon(float centerX, float centerZ, float phase, bool hori
                 float topFade = clamp01(t / 0.12f);
                 float bottomFade = 1.0f - t;
 
-                float alpha = 0.10f * brightness * sideFade * topFade * bottomFade;
+float nightFactor = isNight ? 0.35f : 1.0f;
 
+float alpha = 0.10f * brightness * sideFade *
+              topFade * bottomFade * nightFactor;
                 glColor4f(0.65f, 0.85f, 1.0f, alpha);
                 glVertex3f(x, y, z);
             }

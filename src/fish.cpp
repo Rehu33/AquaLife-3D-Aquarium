@@ -130,14 +130,19 @@ FishSpecies speciesBlueYellowTail() {
 
 float profileR(float u) {
     u = clamp01(u);
-    float f = std::pow(u, 0.6f);
+
+    float f = std::pow(u, 0.65f);
     float s = std::sin((float)M_PI * f);
+
     if (s < 0.0f) s = 0.0f;
-    return 0.10f + 0.85f * std::pow(s, 0.8f);
+
+    // Slim, streamlined fish body
+    return 0.055f + 0.43f * std::pow(s, 0.9f);
 }
 
 float lateralOffset(float u, float phase) {
-    return (0.04f + 0.30f * u * u) * std::sin(4.5f * u - phase);
+    // Smaller amplitude = a more natural swimming bend.
+    return (0.02f + 0.12f * u * u) * std::sin(4.5f * u - phase);
 }
 
 V3 bodyPoint(float u, float v, float phase, float heightScale, float widthScale) {
@@ -309,37 +314,41 @@ void Fish::drawBody(float phase) {
 }
 
 void Fish::drawEyes(float phase) {
-    GLfloat eyeWhite[]  = { 1.0f, 1.0f, 1.0f, 1.0f };
-    GLfloat eyeGold[]   = { 0.95f, 0.78f, 0.25f, 1.0f };
-    GLfloat eyeBlack[]  = { 0.03f, 0.03f, 0.03f, 1.0f };
+    GLfloat eyeIris[]    = { 0.85f, 0.70f, 0.28f, 1.0f };
+    GLfloat eyeBlack[]   = { 0.03f, 0.03f, 0.03f, 1.0f };
+    GLfloat eyeWhite[]   = { 1.0f, 1.0f, 1.0f, 1.0f };
     GLfloat noSpecular[] = { 0.0f, 0.0f, 0.0f, 1.0f };
     glMaterialfv(GL_FRONT, GL_SPECULAR, noSpecular);
 
-    // Eye positions sit on the body surface, so they follow the body shape.
+    // Eye positions are taken from the body surface.
     V3 eyePos[2] = {
         bodyPoint(0.12f, 0.30f, phase, style.heightScale, style.widthScale),
         bodyPoint(0.12f, (float)M_PI - 0.30f, phase, style.heightScale, style.widthScale)
     };
     float side[2] = { 1.0f, -1.0f };
+    float centerLine = lateralOffset(0.12f, phase);
 
     for (int i = 0; i < 2; i++) {
+        // Move the eye slightly into the head so it does not bulge out.
+        float eyeZ = centerLine + (eyePos[i].z - centerLine) * 0.85f;
+
         glPushMatrix();
-        glTranslatef(eyePos[i].x, eyePos[i].y, eyePos[i].z);
+        glTranslatef(eyePos[i].x, eyePos[i].y, eyeZ);
 
-        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeWhite);
-        glutSolidSphere(0.16, 16, 16);
-
-        glTranslatef(0.04f, 0.0f, 0.06f * side[i]);
-        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeGold);
-        glutSolidSphere(0.12, 16, 16);
-
-        glTranslatef(0.04f, 0.0f, 0.03f * side[i]);
-        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeBlack);
+        // Iris
+        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeIris);
         glutSolidSphere(0.075, 16, 16);
 
-        glTranslatef(0.03f, 0.03f, 0.03f * side[i]);
+        // Pupil
+        glTranslatef(0.015f, 0.0f, 0.04f * side[i]);
+        glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeBlack);
+        glutSolidSphere(0.05, 16, 16);
+
+        // Tiny highlight
+        glTranslatef(0.015f, 0.02f, 0.02f * side[i]);
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeWhite);
-        glutSolidSphere(0.022, 8, 8);
+        glutSolidSphere(0.014, 8, 8);
+
         glPopMatrix();
     }
 }
@@ -447,16 +456,20 @@ void Fish::drawPectoralFins(float phase) {
 }
 
 // Forked tail with thin dark rays.
+// Forked tail with thin dark rays.
 void Fish::drawTail() {
     const int n = 16;
+    const float spread = 0.6f;   // smaller = shorter tail height
+    const float lengthScale = 0.8f;
 
     glBegin(GL_TRIANGLE_FAN);
     glNormal3f(0.0f, 0.0f, 1.0f);
     glVertex3f(0.0f, 0.0f, 0.0f);
     for (int i = 0; i <= n; i++) {
         float a = -1.0f + 2.0f * i / n;
-        float len = tailLength(a, style.tailFork);
-        glVertex3f(-len * std::cos(a), len * std::sin(a), 0.0f);
+        float len = lengthScale * tailLength(a, style.tailFork);
+        float ang = a * spread;
+        glVertex3f(-len * std::cos(ang), len * std::sin(ang), 0.0f);
     }
     glEnd();
 
@@ -465,14 +478,14 @@ void Fish::drawTail() {
     glBegin(GL_LINES);
     for (int i = 1; i < n; i++) {
         float a = -1.0f + 2.0f * i / n;
-        float len = tailLength(a, style.tailFork) * 0.92f;
+        float len = lengthScale * tailLength(a, style.tailFork) * 0.92f;
+        float ang = a * spread;
         glVertex3f(0.0f, 0.0f, 0.0f);
-        glVertex3f(-len * std::cos(a), len * std::sin(a), 0.0f);
+        glVertex3f(-len * std::cos(ang), len * std::sin(ang), 0.0f);
     }
     glEnd();
     glEnable(GL_LIGHTING);
 }
-
 void Fish::draw() {
     glPushMatrix();
     glTranslatef(x, y, z);
