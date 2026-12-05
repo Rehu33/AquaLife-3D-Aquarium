@@ -1,8 +1,8 @@
 # 🐠 AquaLife: An Interactive 3D Aquarium Animation Using OpenGL
 
-**AquaLife** is an interactive 3D aquarium application developed using **C++, OpenGL, and FreeGLUT**. It creates an underwater environment where five colorful 3D fish swim inside a transparent glass aquarium, surrounded by animated water waves, rising bubbles, floating particles, soft light rays, swaying aquatic plants, rocks, and underwater fog.
+**AquaLife** is an interactive 3D aquarium application developed using **C++, OpenGL, and FreeGLUT**. Nine colorful 3D fish swim inside a transparent glass aquarium placed in a room. The aquarium features animated water waves, rising bubbles, floating particles, underwater light rays, aquatic plants, rocks, and various marine decorations. Day and night modes provide different lighting environments.
 
-The entire aquarium scene is generated programmatically using OpenGL. No external image, texture, or 3D model files are required for the core scene.
+The scene is generated programmatically using OpenGL. Fish scale patterns and aquarium objects are created through code without requiring external 3D models or image textures.
 
 This project is developed as part of the **Computer Graphics Lab (CSE-4742)** at the International Islamic University Chittagong (IIUC), Spring 2026.
 
@@ -10,65 +10,86 @@ This project is developed as part of the **Computer Graphics Lab (CSE-4742)** at
 
 ## 📸 Screenshots
 
-### Water Surface and Wave Animation
-
-![Water Surface 1](Screenshots/1.png)
-
-![Water Surface 2](Screenshots/2.png)
+<table>
+  <tr>
+    <td width="50%">
+      <img src="Screenshots/aquarium-room-view.webp" width="100%" alt="AquaLife Room View">
+      <p align="center"><b>Room and Aquarium View</b></p>
+    </td>
+    <td width="50%">
+      <img src="Screenshots/front-aquarium-view.webp" width="100%" alt="AquaLife Front View">
+      <p align="center"><b>Front Aquarium View</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="Screenshots/night-aquarium-closeup.webp" width="100%" alt="AquaLife Night View">
+      <p align="center"><b>Night Mode and Fish Close-up</b></p>
+    </td>
+    <td width="50%">
+      <img src="Screenshots/aquarium-interior-view.webp" width="100%" alt="AquaLife Interior View">
+      <p align="center"><b>Aquarium Interior View</b></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## ✨ Implemented Features
 
 ### 🐟 3D Fish Modeling and Animation
-- Five 3D fish with different colors.
-- Parametric fish body modeling.
-- Eyes, white body stripes, dorsal fins, pectoral fins, and animated tails.
-- Natural swimming movement with tail and fin animation.
-- Random wandering and direction changes near aquarium boundaries.
+- Nine fish representing seven different species, including blue tang, moorish idol, yellow tang, clownfish, purple fairy, blue damsel, and a black-white striped fish.
+- Parametric fish body geometry.
+- Per-vertex colouring with gradients, stripes, and lateral lines.
+- Eyes, mouth, gill details, and multiple fins.
+- Forked tails with fin rays.
+- Body bending, tail swinging, and fin animation.
+- Random swimming and direction changes near aquarium boundaries.
+- Stingray obstacle avoidance.
 
 ### 🌊 Animated Water Surface
-- Water surface generated using two overlapping sine waves.
-- Dynamic wave movement over time.
-- Per-vertex normals for lighting and surface highlights.
+- Three overlapping sine waves.
+- Per-vertex normals for lighting and highlights.
+- Day/night water colour variation.
 
-### 🫧 Bubbles
-- 50 animated bubbles.
-- Continuous upward movement.
-- Side-to-side wobbling motion.
-- Bubbles restart when they reach the water surface.
+### 🫧 Bubble Animation
+- 60 animated bubbles.
+- Four bubble emitter clusters.
+- Rising motion with side-to-side wobble.
+- Bubbles restart after reaching the water surface.
 
 ### ✨ Floating Particles
-- 100 small suspended particles drawn as smooth, semi-transparent points.
-- Slow upward movement with gentle sine-based sideways drift.
-- Particles restart from the bottom when they reach the water surface.
-- Particle animation pauses together with the rest of the scene.
+- Semi-transparent underwater particles.
+- Slow upward movement and sideways drifting.
+- Animation responds to pause mode.
 
 ### 🌅 Underwater Light Rays
-- Three soft light shafts falling from the water surface.
-- Beams widen toward the bottom and fade at the edges and near the floor.
-- Crossed transparent ribbons with additive blending.
-- Slow swaying and brightness variation over time.
+- Three soft underwater light shafts.
+- Transparent crossed ribbons.
+- Animated swaying and brightness variation.
+- Reduced intensity at night.
 
-### 🌿 Aquatic Plants
-- 20 animated underwater plants.
-- Plants modeled using chains of cylinders.
-- Natural swaying animation.
+### 🌿 Aquatic Plants, Rocks, and Decorations
+- 16 swaying leaf-based aquatic plants.
+- 14 rocks made from multiple geometric forms.
+- Hilly sandy aquarium floor.
+- Starfish, shells, coral, and shipwreck decorations.
+- 3D castle, waterfall, clam with pearl, and treasure chest.
+- Animated jellyfish and sea turtle.
 
-### 🪨 Aquarium Environment
-- 3D glass aquarium tank.
-- Transparent glass walls with edge outlines.
-- Sandy aquarium floor.
-- Rocks and underwater decorations.
-- Blue underwater background with exponential fog.
-- OpenGL lighting and blending effects.
+### 🏠 Room and Day/Night Environment
+- Aquarium placed on a table inside a 3D room.
+- Day and night lighting modes.
+- Smooth environmental lighting transitions.
+- Changes to background, fog, and lighting.
 
 ### 🎮 Camera and Interaction
-- Camera rotation around the aquarium.
-- Zoom in and zoom out.
-- Camera reset.
+- Mouse-drag camera orbit.
+- Mouse-wheel and keyboard zoom.
+- Seven camera presets.
 - Pause and resume animation.
-- Keyboard and mouse-based interaction.
+- Camera reset.
+- 2D on-screen HUD.
 
 ---
 
@@ -76,113 +97,113 @@ This project is developed as part of the **Computer Graphics Lab (CSE-4742)** at
 
 | Technology | Purpose |
 |---|---|
-| C++ | Application logic and object modeling |
-| OpenGL | 3D rendering, lighting, fog, and blending |
-| FreeGLUT | Window management, keyboard input, and animation callbacks |
-| MinGW-w64 | C++ compilation on Windows |
+| C++17 | Application logic and object modeling |
+| OpenGL | 3D rendering, lighting, fog, blending, and texturing |
+| FreeGLUT | Window management, input, and animation timer |
+| MinGW-w64 (UCRT64) | C++ compiler on Windows |
+| CMake + Ninja | Build system |
 | VS Code | Development environment |
-| Git and GitHub | Version control and project management |
+| Git and GitHub | Version control |
 
 ---
 
 ## 💻 Requirements
 
 - Windows or Linux
-- C++ compiler supporting C++11 or later (MinGW-w64 g++ recommended for Windows)
-- OpenGL development libraries
-- FreeGLUT development libraries
+- C++ compiler supporting C++17
+- CMake 3.10 or later
+- OpenGL and FreeGLUT development libraries
 - Graphics driver with OpenGL support
+- Ninja build system (recommended)
 
 ---
 
 ## ⚙️ Build and Run
 
-### Windows (MinGW-w64)
+### Windows (CMake + Ninja)
 
-**1.** Install MinGW-w64 and FreeGLUT.
+Run these commands from the project root directory:
 
-**2.** Open the project folder in Command Prompt or VS Code terminal.
-
-**3.** Compile all source files:
-
-```cmd
-g++ -std=c++17 -Iinclude src/main.cpp src/common.cpp src/fish.cpp src/environment.cpp src/water.cpp src/particles.cpp -o AquaLife.exe -lfreeglut -lopengl32 -lglu32
+```bash
+cmake -S . -B build -G Ninja
+cmake --build build
 ```
 
-**4.** Run the application:
+Run the executable generated inside the `build` directory according to the target name configured in `CMakeLists.txt`.
 
-```cmd
+### Windows (g++)
+
+```bash
+g++ -std=c++17 -Iinclude src/*.cpp -o AquaLife.exe -lfreeglut -lopengl32 -lglu32
 AquaLife.exe
 ```
 
-If Windows reports that `freeglut.dll` is missing, copy `freeglut.dll` from the FreeGLUT `bin` folder into the same directory as `AquaLife.exe`, or make sure its directory is included in your system PATH.
+If Windows reports that `freeglut.dll` is missing, copy it from the FreeGLUT `bin` folder next to the executable or add that folder to your PATH.
 
 ### Linux (Ubuntu or Debian)
 
-Install the required development libraries:
-
 ```bash
 sudo apt update
-sudo apt install build-essential freeglut3-dev
-```
+sudo apt install build-essential cmake freeglut3-dev ninja-build
 
-Compile the project:
-
-```bash
-g++ -std=c++17 -Iinclude src/main.cpp src/common.cpp src/fish.cpp src/environment.cpp src/water.cpp src/particles.cpp -o AquaLife -lglut -lGL -lGLU
-```
-
-Run the application:
-
-```bash
-./AquaLife
+cmake -S . -B build -G Ninja
+cmake --build build
 ```
 
 ---
 
 ## 🎮 Controls
 
-| Key | Action |
+| Key / Input | Action |
 |---|---|
-| Up Arrow | Tilt camera upward |
-| Down Arrow | Tilt camera downward |
-| Left Arrow | Rotate camera left |
-| Right Arrow | Rotate camera right |
+| Left mouse drag | Orbit camera |
+| Mouse wheel | Zoom in and out |
+| Arrow keys | Tilt and rotate camera |
 | `+` or `=` | Zoom in |
 | `-` or `_` | Zoom out |
-| Left mouse drag | Rotate camera |
-| Mouse wheel | Zoom in and out |
+| `1` | Front view |
+| `2` | Left view |
+| `3` | Right view |
+| `4` | Three-quarter view |
+| `5` | Top view |
+| `6` | Full room view |
+| `7` | Close-up view |
+| `N` | Toggle day/night |
 | `Space` | Pause or resume animation |
 | `R` | Reset camera |
-| `Esc` | Exit the application |
+| `Esc` | Exit |
 
 ---
 
 ## 📁 Project Structure
-
-The project is organized into separate header and source files to make the code easier to maintain, understand, and extend.
 
 ```text
 AquaLife-OpenGL/
 │
 ├── include/
 │   ├── common.h
+│   ├── decor.h
 │   ├── environment.h
 │   ├── fish.h
 │   ├── particles.h
+│   ├── room.h
 │   └── water.h
 │
 ├── src/
 │   ├── main.cpp
 │   ├── common.cpp
+│   ├── decor.cpp
 │   ├── environment.cpp
 │   ├── fish.cpp
 │   ├── particles.cpp
+│   ├── room.cpp
 │   └── water.cpp
 │
 ├── Screenshots/
-│   ├── 1.png
-│   └── 2.png
+│   ├── aquarium-room-view.webp
+│   ├── front-aquarium-view.webp
+│   ├── night-aquarium-closeup.webp
+│   └── aquarium-interior-view.webp
 │
 ├── CMakeLists.txt
 ├── .gitignore
@@ -191,43 +212,44 @@ AquaLife-OpenGL/
 
 ### Module Description
 
-| File | Responsibility |
+| Module | Responsibility |
 |---|---|
-| `common.h / common.cpp` | Shared structures, constants, and mathematical utilities |
-| `fish.h / fish.cpp` | Fish modeling, movement, and animation |
-| `environment.h / environment.cpp` | Aquarium environment: bubbles, plants, rocks, sand, and light rays |
-| `water.h / water.cpp` | Water surface and wave animation |
-| `particles.h / particles.cpp` | Floating underwater particles |
-| `main.cpp` | Application entry point, camera, glass tank, and input handling |
+| `common` | Shared constants, structures, and math helpers |
+| `fish` | Fish species, body geometry, movement, and animation |
+| `environment` | Sand, rocks, plants, bubbles, and light rays |
+| `decor` | Aquarium decorations and marine objects |
+| `room` | Room environment around the aquarium |
+| `water` | Water surface and wave animation |
+| `particles` | Floating underwater particles |
+| `main` | Application entry point, camera, glass tank, HUD, day/night, and input |
 
 ---
 
-## 🚧 Planned Work
+## 📚 Computer Graphics Concepts Demonstrated
 
-The following features are planned for future development:
+- 3D modeling with geometric primitives and parametric surfaces.
+- Geometric transformations: translation, rotation, and scaling.
+- Hierarchical modeling.
+- Perspective projection and camera control using `gluLookAt`.
+- Lighting, materials, shading, and surface normals.
+- Transparency, alpha blending, and additive blending.
+- Fog and depth testing.
+- Procedural texture generation.
+- Time-based animation using sine functions.
+- Particle rendering.
+- Keyboard and mouse interaction.
+- 2D text and HUD rendering.
 
-- Day and night lighting modes.
-- Placing the aquarium in a realistic room or roadside environment.
-- Sound effects with sound on/off controls.
-- Interactive fish selection and fish information display.
-- Additional aquarium interactions and visual improvements.
-- Further testing, optimization, and deployment.
+> **Note:** Lines, circles, and similar shapes use OpenGL's built-in drawing functions. Classic algorithms such as DDA, Bresenham, and Midpoint Circle are not separately implemented in this aquarium project.
 
 ---
 
-## 📚 Computer Graphics Concepts
+## 🚧 Possible Future Work
 
-This project demonstrates several fundamental computer graphics concepts:
-
-- 3D object modeling using geometric primitives.
-- Parametric modeling using mathematical functions.
-- Transformations and camera manipulation.
-- Lighting, shading, transparency, and blending (including additive blending).
-- Fog and depth effects.
-- Time-based animation.
-- Sine-wave-based surface deformation.
-- Point-based particle rendering.
-- Interactive graphics using keyboard and mouse input.
+- Sound effects with on/off controls.
+- Interactive fish selection and information display.
+- More advanced aquarium interaction.
+- Further rendering and performance optimization.
 
 ---
 
@@ -246,9 +268,7 @@ This project demonstrates several fundamental computer graphics concepts:
 
 ## 📌 Project Status
 
-**Ongoing – Under Development**
-
-AquaLife is being developed in stages. The core aquarium environment, fish animation, bubbles, floating particles, light rays, aquatic plants, rocks, camera controls, and animated water surface have been implemented. Additional interactive and visual features are planned for future development.
+**Core features implemented – final testing, optimization, and documentation.**
 
 ---
 
