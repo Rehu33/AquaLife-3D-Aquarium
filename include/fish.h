@@ -2,6 +2,12 @@
 
 #include "common.h"
 
+enum class FishBodyType {
+    Standard,
+    Pufferfish,
+    Stingray
+};
+
 // Look of one kind of fish (colours, body shape, stripes, fins).
 struct FishSpecies {
     float body[3];          // back colour
@@ -15,13 +21,19 @@ struct FishSpecies {
 
     int   stripeCount;      // number of vertical stripes (0 = none)
     float stripeHalfWidth;  // half width of one stripe along the body (0..1)
+    float stripeOpacity;    // blend strength of vertical stripes (0..1)
+    bool  stripeBorder;     // crisp dark outline around vertical stripes (e.g. Clownfish)
     bool  lateralLine;      // thin accent line along the side
+    bool  paletteMark;      // dark palette-shaped side marking (Blue Tang)
+    bool  dorsalFilament;   // long trailing dorsal banner (Moorish Idol)
 
     float tailFork;         // 0 = round tail, 0.4 = deep fork
     float dorsalHeight;     // height of the top fin
+
+    FishBodyType bodyType;  // Standard parametric fish, Pufferfish, or Stingray
 };
 
-// Ready-made species (inspired by the reference picture)
+// Ready-made species
 FishSpecies speciesGoldfish();
 FishSpecies speciesTallStriped();
 FishSpecies speciesYellow();
@@ -29,6 +41,15 @@ FishSpecies speciesRedLine();
 FishSpecies speciesRedBack();
 FishSpecies speciesBlueStriped();
 FishSpecies speciesBlueYellowTail();
+FishSpecies speciesClownfish();
+FishSpecies speciesPurpleFairy();
+FishSpecies speciesBlueTang();
+FishSpecies speciesYellowTang();
+FishSpecies speciesMoorishIdol();
+FishSpecies speciesBlueDamsel();
+FishSpecies speciesBlackWhiteStriped();
+FishSpecies speciesPufferfish();
+FishSpecies speciesStingray();
 
 // ---------- Fish body geometry helpers ----------
 float profileR(float u);
@@ -62,5 +83,7 @@ private:
     void drawPectoralFins(float phase);
     void drawCurvedFin(float scaleX, float scaleY, float scaleZ);
     void drawTail();
+    void drawPufferfish(float phase);
+    void drawStingray(float phase);
     void setFinMaterial(float fr, float fg, float fb);
 };

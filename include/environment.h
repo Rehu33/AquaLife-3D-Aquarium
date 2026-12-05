@@ -5,6 +5,8 @@
 void initEnvironment();          // creates bubbles and plants
 void updateBubbles(float dt);    // moves bubbles upward, resets at the surface
 
+float sandHeight(float x, float z);
+
 void drawSandBottom();
 void drawRocks();
 void drawPlants();
