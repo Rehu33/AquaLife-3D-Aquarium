@@ -235,7 +235,9 @@ void drawCentralIslandPedestal() {
     litBox(-hw - 0.35f, hw + 0.35f, cY0, cY1,  hd - 0.25f,  hd + 0.35f);
     litBox(-hw - 0.35f, -hw + 0.25f, cY0, cY1, -hd - 0.35f, hd + 0.35f);
     litBox( hw - 0.25f,  hw + 0.35f, cY0, cY1, -hd - 0.35f, hd + 0.35f);
-    litBox(-hw - 0.35f, hw + 0.35f, cY1 - 0.20f, cY1, -hd - 0.35f, hd + 0.35f);
+    // Open-top hood: only a slim light-fixture housing spans the tank,
+    // so top and tilted camera views can still see inside.
+    litBox(-hw + 0.25f, hw - 0.25f, TANK_HEIGHT + 0.10f, cY1, -1.5f, 1.5f);
 
     const int fronds = 18;
     for (int i = 0; i < fronds; i++) {
