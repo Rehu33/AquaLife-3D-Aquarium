@@ -209,6 +209,17 @@ void display() {
     float camY = cameraDistance * std::sin(camRadX) + (TANK_HEIGHT / 2.0f);
     float camZ = AQ_Z + cameraDistance * std::cos(camRadX) * std::cos(camRadY);
 
+    // Camera limits: stay below the ceiling, and outside the cabinet/tank block.
+    camY = std::min(camY, 20.0f);
+    if (camY < 11.5f) {
+        float dx = std::fabs(camX - AQ_X), dz = std::fabs(camZ - AQ_Z);
+        if (dx < 11.0f && dz < 8.6f) {
+            float k = std::min(11.0f / std::max(dx, 0.001f), 8.6f / std::max(dz, 0.001f));
+            camX = AQ_X + (camX - AQ_X) * k;
+            camZ = AQ_Z + (camZ - AQ_Z) * k;
+        }
+    }
+
     gluLookAt(camX, camY, camZ, AQ_X, TANK_HEIGHT / 2.0f, AQ_Z, 0.0, 1.0, 0.0);
 
     GLfloat tankLightPos[] = { AQ_X, TANK_HEIGHT + 2.5f, AQ_Z, 1.0f };
