@@ -239,9 +239,18 @@ void display() {
     drawRocks();
     drawDecor();
     drawPlants();
-    for (auto& fish : schoolOfFish) fish.draw();
+    // Opaque fish first (jellyfish are translucent and drawn below).
+    for (auto& fish : schoolOfFish) {
+        if (fish.style.bodyType != FishBodyType::Jellyfish) fish.draw();
+    }
 
     glDepthMask(GL_FALSE);
+
+    // Translucent jellyfish: depth test on, depth writes off.
+    for (auto& fish : schoolOfFish) {
+        if (fish.style.bodyType == FishBodyType::Jellyfish) fish.draw();
+    }
+
     drawBubbles();
     drawWaterSurface();
     drawLightRays();
