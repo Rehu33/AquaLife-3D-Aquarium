@@ -12,30 +12,29 @@
 #include "water.h"
 #include "particles.h"
 
-// ---------- Camera limits ----------
 const float MIN_CAM_DIST    = 5.0f;
-const float MAX_CAM_DIST    = 24.5f;   // stays safely inside front room wall (Z1 = 26)
+const float MAX_CAM_DIST    = 24.5f;
 const float MIN_CAM_ANGLE_X = -10.0f;
 const float MAX_CAM_ANGLE_X = 60.0f;
-const float START_CAM_DIST  = 19.0f;
+const float START_CAM_DIST  = 18.5f;
 
-// ---------- Camera state ----------
-float cameraAngleX   = 14.0f;
-float cameraAngleY   = 22.0f;
+float cameraAngleX   = 10.0f;
+float cameraAngleY   = 0.0f;
 float cameraDistance = START_CAM_DIST;
+int   winW = 1024, winH = 768;
 
 bool  presetActive = false;
-float presetAX = 14.0f, presetAY = 22.0f, presetD = START_CAM_DIST;
+float presetAX = 10.0f, presetAY = 0.0f, presetD = START_CAM_DIST;
 
 struct CamPreset { float ax, ay, d; };
 const CamPreset PRESETS[7] = {
-    { 10.0f,   0.0f, 18.0f},   // 1 front
-    { 12.0f, -90.0f, 18.0f},   // 2 left
-    { 12.0f,  90.0f, 18.0f},   // 3 right
-    { 16.0f,  32.0f, 18.0f},   // 4 three-quarter (video_1)
+    { 10.0f,   0.0f, 18.5f},   // 1 front
+    { 12.0f, -90.0f, 18.5f},   // 2 left
+    { 12.0f,  90.0f, 18.5f},   // 3 right
+    { 16.0f,  32.0f, 18.5f},   // 4 three-quarter
     { 60.0f,   0.0f, 19.0f},   // 5 top
-    { 10.0f,   0.0f, 24.0f},   // 6 full room overview (video_3)
-    {  6.0f,   0.0f, 10.5f}    // 7 aquarium close-up (video_2)
+    { 10.0f,   0.0f, 24.0f},   // 6 full room overview
+    {  6.0f,   0.0f, 10.5f}    // 7 close-up
 };
 
 void applyPreset(int i) {
@@ -45,9 +44,7 @@ void applyPreset(int i) {
     presetActive = true;
 }
 
-int lastTime = 0;
-int lastMouseX = 0;
-int lastMouseY = 0;
+int lastTime = 0, lastMouseX = 0, lastMouseY = 0;
 bool isDraggingCamera = false;
 
 std::vector<Fish> schoolOfFish;
@@ -55,25 +52,20 @@ std::vector<Fish> schoolOfFish;
 void initFish() {
     schoolOfFish.clear();
 
-    schoolOfFish.push_back(Fish(-5.8f, 6.4f,  1.2f, 0.85f, speciesBlueTang()));
-    schoolOfFish.push_back(Fish( 3.2f, 5.2f, -2.5f, 0.68f, speciesBlueTang()));
-    schoolOfFish.push_back(Fish(-1.2f, 7.2f, -1.5f, 0.82f, speciesMoorishIdol()));
-    schoolOfFish.push_back(Fish( 4.6f, 6.6f, -0.8f, 0.74f, speciesYellowTang()));
-    schoolOfFish.push_back(Fish(-3.5f, 5.8f, -3.2f, 0.62f, speciesYellowTang()));
+    schoolOfFish.push_back(Fish(-3.6f, 7.2f,  1.2f, 0.88f, speciesGoldfish()));
+    schoolOfFish.push_back(Fish( 2.8f, 6.8f,  0.5f, 0.85f, speciesAngelfish()));
+    schoolOfFish.push_back(Fish( 3.2f, 4.4f,  1.4f, 0.72f, speciesYellowTang()));
+    schoolOfFish.push_back(Fish(-6.2f, 4.8f,  2.2f, 0.62f, speciesClownfish()));
+    schoolOfFish.push_back(Fish(-4.5f, 3.6f,  3.0f, 0.50f, speciesClownfish()));
+    schoolOfFish.push_back(Fish( 5.5f, 6.0f,  1.8f, 0.56f, speciesBlueDamsel()));
+    schoolOfFish.push_back(Fish(-1.8f, 5.8f,  1.5f, 0.42f, speciesRedLine()));
+    schoolOfFish.push_back(Fish(-1.2f, 5.3f,  2.0f, 0.40f, speciesRedLine()));
 
-    // Clownfish group
-    schoolOfFish.push_back(Fish(-4.8f, 4.0f,  2.8f, 0.60f, speciesClownfish()));
-    schoolOfFish.push_back(Fish(-3.4f, 3.3f,  3.5f, 0.45f, speciesClownfish()));
-    schoolOfFish.push_back(Fish( 1.8f, 4.4f,  3.2f, 0.56f, speciesClownfish()));
-    schoolOfFish.push_back(Fish( 0.2f, 3.6f,  2.2f, 0.48f, speciesClownfish()));
+    schoolOfFish.push_back(Fish(-0.8f, 7.6f, -0.5f, 0.72f, speciesJellyfish()));
+    schoolOfFish.push_back(Fish( 0.6f, 6.9f, -1.2f, 0.55f, speciesJellyfish()));
+    schoolOfFish.push_back(Fish( 6.4f, 7.4f,  0.4f, 0.82f, speciesSeaTurtle()));
 
-    // Pufferfish (upper-right) & Blue-Spotted Stingray (floor glider)
-    schoolOfFish.push_back(Fish( 5.8f, 6.2f,  1.8f, 0.78f, speciesPufferfish()));
-    schoolOfFish.push_back(Fish( 0.8f, 1.0f,  1.5f, 0.95f, speciesStingray()));
-
-    // Small background accent fish
-    schoolOfFish.push_back(Fish( 3.8f, 5.2f, -3.8f, 0.48f, speciesBlueDamsel()));
-    schoolOfFish.push_back(Fish(-2.0f, 3.2f, -4.2f, 0.46f, speciesPurpleFairy()));
+    schoolOfFish.push_back(Fish( 0.5f, 1.0f,  2.6f, 0.85f, speciesStingray()));
 }
 
 void initGL() {
@@ -85,8 +77,8 @@ void initGL() {
     glShadeModel(GL_SMOOTH);
 
     glEnable(GL_LIGHTING);
-    glEnable(GL_LIGHT0);   // Aquarium overhead cool-white LED bar
-    glEnable(GL_LIGHT1);   // Room ceiling warm ambient/diffuse light
+    glEnable(GL_LIGHT0);
+    glEnable(GL_LIGHT1);
 
     GLfloat lightSpec0[] = { 1.0f, 1.0f, 1.0f, 1.0f };
     glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpec0);
@@ -114,31 +106,26 @@ void drawGlassTank() {
 
     const float hw = TANK_WIDTH / 2.0f, hd = TANK_DEPTH / 2.0f, H = TANK_HEIGHT;
 
-    // Subtle deep-blue tinted back glass for underwater depth
     glBegin(GL_QUADS);
-    glColor4f(0.04f, 0.18f, 0.36f, 0.52f);
+    glColor4f(0.03f, 0.16f, 0.38f, 0.56f);
     glVertex3f(-hw, 0, -hd); glVertex3f(hw, 0, -hd);
-    glColor4f(0.08f, 0.34f, 0.56f, 0.44f);
+    glColor4f(0.06f, 0.36f, 0.62f, 0.46f);
     glVertex3f(hw, H, -hd);  glVertex3f(-hw, H, -hd);
     glEnd();
 
-    // Clear, lightly reflective front and side glass panes
-    glColor4f(0.62f, 0.86f, 1.0f, 0.13f);
+    glColor4f(0.62f, 0.86f, 1.0f, 0.12f);
     glBegin(GL_QUADS);
     glVertex3f(-hw, 0,  hd); glVertex3f(-hw, 0, -hd); glVertex3f(-hw, H, -hd); glVertex3f(-hw, H,  hd);
     glVertex3f( hw, 0, -hd); glVertex3f( hw, 0,  hd); glVertex3f( hw, H,  hd); glVertex3f( hw, H, -hd);
     glVertex3f( hw, 0,  hd); glVertex3f(-hw, 0,  hd); glVertex3f(-hw, H,  hd); glVertex3f( hw, H,  hd);
     glEnd();
 
-    // Crisp silicone/glass corner edges
     const float C[8][3] = {
         {-hw, 0, -hd}, { hw, 0, -hd}, { hw, 0,  hd}, {-hw, 0,  hd},
         {-hw, H, -hd}, { hw, H, -hd}, { hw, H,  hd}, {-hw, H,  hd}
     };
     const int E[12][2] = {
-        {0,1},{1,2},{2,3},{3,0},
-        {4,5},{5,6},{6,7},{7,4},
-        {0,4},{1,5},{2,6},{3,7}
+        {0,1},{1,2},{2,3},{3,0}, {4,5},{5,6},{6,7},{7,4}, {0,4},{1,5},{2,6},{3,7}
     };
     glColor4f(0.80f, 0.94f, 1.0f, 0.58f);
     glLineWidth(2.0f);
@@ -148,7 +135,58 @@ void drawGlassTank() {
         glVertex3fv(C[E[e][1]]);
     }
     glEnd();
+    glPopAttrib();
+}
 
+void drawHudPill(float x, float y, float w, float h, const char* text, float r, float g, float b) {
+    glColor4f(0.05f, 0.08f, 0.14f, 0.72f);
+    glBegin(GL_QUADS);
+    glVertex2f(x, y); glVertex2f(x + w, y);
+    glVertex2f(x + w, y + h); glVertex2f(x, y + h);
+    glEnd();
+
+    glColor4f(0.45f, 0.75f, 1.0f, 0.45f);
+    glLineWidth(1.2f);
+    glBegin(GL_LINE_LOOP);
+    glVertex2f(x, y); glVertex2f(x + w, y);
+    glVertex2f(x + w, y + h); glVertex2f(x, y + h);
+    glEnd();
+
+    glColor3f(r, g, b);
+    glRasterPos2f(x + 12.0f, y + h * 0.34f);
+    for (const char* c = text; *c; ++c) {
+        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, *c);
+    }
+}
+
+void drawHUD() {
+    glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_FOG);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    gluOrtho2D(0, winW, 0, winH);
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    drawHudPill(18, winH - 46, 155, 30, "AquaLife 3D Aquarium", 0.92f, 0.97f, 1.0f);
+    drawHudPill(winW - 320, winH - 46, 95, 30, isNight ? "[N] Night" : "[N] Day", 1.0f, 0.92f, 0.65f);
+    drawHudPill(winW - 215, winH - 46, 105, 30, isPaused ? "[Spc] Paused" : "[Spc] Play", 0.75f, 0.92f, 1.0f);
+    drawHudPill(winW - 100, winH - 46, 82, 30, "[Esc] Exit", 1.0f, 0.65f, 0.65f);
+    drawHudPill(18, 16, 165, 30, "Temp: 28 C  |  pH: 7.2", 0.85f, 0.95f, 1.0f);
+    drawHudPill(winW - 125, 16, 107, 30, "* Healthy", 0.35f, 0.98f, 0.55f);
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
     glPopAttrib();
 }
 
@@ -173,7 +211,6 @@ void display() {
 
     gluLookAt(camX, camY, camZ, AQ_X, TANK_HEIGHT / 2.0f, AQ_Z, 0.0, 1.0, 0.0);
 
-    // GL_LIGHT0: Overhead aquarium LED bar (remains vividly lit at night as centerpiece)
     GLfloat tankLightPos[] = { AQ_X, TANK_HEIGHT + 2.5f, AQ_Z, 1.0f };
     GLfloat tankAmb[] = { mixf(0.24f, 0.36f, dayFactor), mixf(0.32f, 0.46f, dayFactor), mixf(0.42f, 0.56f, dayFactor), 1.0f };
     GLfloat tankDif[] = { mixf(0.75f, 0.98f, dayFactor), mixf(0.86f, 1.00f, dayFactor), mixf(0.96f, 1.00f, dayFactor), 1.0f };
@@ -181,7 +218,6 @@ void display() {
     glLightfv(GL_LIGHT0, GL_AMBIENT, tankAmb);
     glLightfv(GL_LIGHT0, GL_DIFFUSE, tankDif);
 
-    // GL_LIGHT1: Room ceiling light (warm-white by day, dim cozy glow at night)
     GLfloat roomLightPos[] = { 0.0f, 22.0f, 10.0f, 1.0f };
     GLfloat roomAmb[] = { mixf(0.08f, 0.28f, dayFactor), mixf(0.08f, 0.26f, dayFactor), mixf(0.10f, 0.24f, dayFactor), 1.0f };
     GLfloat roomDif[] = { mixf(0.20f, 0.78f, dayFactor), mixf(0.19f, 0.74f, dayFactor), mixf(0.22f, 0.68f, dayFactor), 1.0f };
@@ -189,12 +225,10 @@ void display() {
     glLightfv(GL_LIGHT1, GL_AMBIENT, roomAmb);
     glLightfv(GL_LIGHT1, GL_DIFFUSE, roomDif);
 
-    // 0) Lit modern room, cabinet & canopy — lit ONLY by GL_LIGHT1 (prevents washed-out walls)
     glDisable(GL_LIGHT0);
     glEnable(GL_LIGHT1);
     drawRoomBackdrop();
 
-    // 1) Aquarium contents — lit ONLY by overhead tank LED GL_LIGHT0
     glEnable(GL_LIGHT0);
     glDisable(GL_LIGHT1);
     glPushMatrix();
@@ -207,7 +241,6 @@ void display() {
     drawPlants();
     for (auto& fish : schoolOfFish) fish.draw();
 
-    // 2) Transparent contents, depth not written
     glDepthMask(GL_FALSE);
     drawBubbles();
     drawWaterSurface();
@@ -219,6 +252,9 @@ void display() {
 
     glEnable(GL_LIGHT1);
     glDepthMask(GL_TRUE);
+
+    drawHUD();
+
     glutSwapBuffers();
 }
 
@@ -255,7 +291,7 @@ void keyboard(unsigned char key, int, int) {
         case 'n': case 'N': isNight = !isNight; break;
         case 'r': case 'R':
             presetActive = false;
-            cameraAngleX = 14.0f; cameraAngleY = 22.0f; cameraDistance = START_CAM_DIST;
+            cameraAngleX = 10.0f; cameraAngleY = 0.0f; cameraDistance = START_CAM_DIST;
             break;
         case '=': case '+':
             presetActive = false;
@@ -317,6 +353,8 @@ void specialKeys(int key, int, int) {
 
 void reshape(int w, int h) {
     if (h == 0) h = 1;
+    winW = w;
+    winH = h;
     glViewport(0, 0, w, h);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -328,7 +366,7 @@ int main(int argc, char** argv) {
     srand(static_cast<unsigned>(time(0)));
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH | GLUT_MULTISAMPLE);
-    glutInitWindowSize(1024, 768);
+    glutInitWindowSize(winW, winH);
     glutInitWindowPosition(100, 100);
     glutCreateWindow("AquaLife: An Interactive 3D Aquarium Animation Using OpenGL");
 

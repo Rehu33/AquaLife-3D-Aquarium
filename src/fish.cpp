@@ -6,8 +6,6 @@
 
 static const bool USE_SCALE_TEXTURE = true;
 
-// ---------- small helpers ----------
-
 static float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 static float smooth(float t) { t = clamp01(t); return t * t * (3.0f - 2.0f * t); }
 
@@ -37,19 +35,17 @@ static FishSpecies baseSpecies() {
     return s;
 }
 
-// ---------- species presets (original) ----------
-
 FishSpecies speciesGoldfish() {
     FishSpecies s = baseSpecies();
-    setRGB(s.body,   1.00f, 0.42f, 0.05f);
-    setRGB(s.belly,  0.98f, 0.96f, 0.92f);
-    setRGB(s.fin,    1.00f, 0.62f, 0.30f);
-    setRGB(s.accent, 1.00f, 1.00f, 1.00f);
-    s.backStart = -0.1f;
-    s.stripeCount = 1;
-    s.stripeHalfWidth = 0.14f;
-    s.tailFork = 0.15f;
-    s.dorsalHeight = 0.55f;
+    setRGB(s.body,   1.00f, 0.45f, 0.04f);
+    setRGB(s.belly,  1.00f, 0.78f, 0.28f);
+    setRGB(s.fin,    1.00f, 0.60f, 0.18f);
+    setRGB(s.accent, 1.00f, 0.95f, 0.85f);
+    s.heightScale = 1.15f;
+    s.widthScale  = 0.95f;
+    s.backStart   = -0.15f;
+    s.tailFork    = 0.38f;
+    s.dorsalHeight = 0.65f;
     return s;
 }
 
@@ -83,15 +79,15 @@ FishSpecies speciesYellow() {
 
 FishSpecies speciesRedLine() {
     FishSpecies s = baseSpecies();
-    setRGB(s.body,   0.72f, 0.78f, 0.84f);
-    setRGB(s.belly,  0.96f, 0.96f, 0.97f);
-    setRGB(s.fin,    0.88f, 0.55f, 0.45f);
-    setRGB(s.accent, 0.90f, 0.15f, 0.08f);
-    s.heightScale = 0.80f;
-    s.widthScale = 0.80f;
+    setRGB(s.body,   0.18f, 0.58f, 0.96f);   // Neon tetra blue back
+    setRGB(s.belly,  0.92f, 0.95f, 0.98f);
+    setRGB(s.fin,    0.85f, 0.90f, 0.98f);
+    setRGB(s.accent, 0.98f, 0.16f, 0.12f);   // Bright red stripe
+    s.heightScale = 0.75f;
+    s.widthScale = 0.75f;
     s.lateralLine = true;
     s.tailFork = 0.35f;
-    s.dorsalHeight = 0.45f;
+    s.dorsalHeight = 0.40f;
     return s;
 }
 
@@ -133,8 +129,6 @@ FishSpecies speciesBlueYellowTail() {
     return s;
 }
 
-// ---------- reference reef species ----------
-
 FishSpecies speciesClownfish() {
     FishSpecies s = baseSpecies();
     setRGB(s.body,   1.00f, 0.38f, 0.04f);
@@ -173,11 +167,11 @@ FishSpecies speciesYellowTang() {
     setRGB(s.body,   1.00f, 0.90f, 0.08f);
     setRGB(s.belly,  1.00f, 0.92f, 0.16f);
     setRGB(s.fin,    1.00f, 0.92f, 0.12f);
-    s.heightScale = 1.28f;
+    s.heightScale = 1.25f;
     s.widthScale  = 0.62f;
     s.backStart   = -0.30f;
     s.tailFork    = 0.20f;
-    s.dorsalHeight = 0.56f;
+    s.dorsalHeight = 0.52f;
     return s;
 }
 
@@ -199,6 +193,15 @@ FishSpecies speciesMoorishIdol() {
     return s;
 }
 
+FishSpecies speciesAngelfish() {
+    FishSpecies s = speciesMoorishIdol();
+    setRGB(s.body,   0.95f, 0.93f, 0.85f);
+    setRGB(s.belly,  0.96f, 0.82f, 0.32f);
+    s.heightScale = 1.55f;
+    s.dorsalHeight = 1.05f;
+    return s;
+}
+
 FishSpecies speciesPurpleFairy() {
     FishSpecies s = baseSpecies();
     setRGB(s.body,   0.55f, 0.15f, 0.85f);
@@ -216,15 +219,12 @@ FishSpecies speciesBlueDamsel() {
     FishSpecies s = baseSpecies();
     setRGB(s.body,   0.15f, 0.52f, 0.96f);
     setRGB(s.belly,  0.80f, 0.90f, 1.00f);
-    setRGB(s.fin,    0.25f, 0.55f, 0.95f);
+    setRGB(s.fin,    0.98f, 0.32f, 0.12f);   // Guppy-like bright orange-red tail
     setRGB(s.accent, 0.95f, 0.97f, 1.00f);
-    s.heightScale = 0.88f;
+    s.heightScale = 0.85f;
     s.widthScale  = 0.85f;
-    s.stripeCount = 3;
-    s.stripeHalfWidth = 0.05f;
-    s.stripeOpacity = 0.85f;
-    s.tailFork    = 0.28f;
-    s.dorsalHeight = 0.40f;
+    s.tailFork    = 0.15f;
+    s.dorsalHeight = 0.42f;
     return s;
 }
 
@@ -264,16 +264,34 @@ FishSpecies speciesStingray() {
     return s;
 }
 
-// ---------- Floor obstacles (shipwreck, rock clusters, filter) ----------
+FishSpecies speciesJellyfish() {
+    FishSpecies s = baseSpecies();
+    setRGB(s.body,   0.78f, 0.42f, 0.98f);   // Glowing lavender-purple bell
+    setRGB(s.belly,  0.95f, 0.65f, 1.00f);
+    setRGB(s.fin,    0.72f, 0.48f, 1.00f);
+    setRGB(s.accent, 1.00f, 0.78f, 1.00f);
+    s.bodyType = FishBodyType::Jellyfish;
+    return s;
+}
 
-struct FloorObstacle {
-    float x, z, radius;
-};
+FishSpecies speciesSeaTurtle() {
+    FishSpecies s = baseSpecies();
+    setRGB(s.body,   0.38f, 0.44f, 0.24f);   // Olive-brown carapace
+    setRGB(s.belly,  0.82f, 0.76f, 0.55f);   // Warm cream plastron
+    setRGB(s.fin,    0.48f, 0.54f, 0.32f);   // Greenish flippers
+    setRGB(s.accent, 0.22f, 0.26f, 0.14f);
+    s.bodyType = FishBodyType::SeaTurtle;
+    return s;
+}
+
+// ---------- Floor obstacles (castle, waterfall rocks, shipwreck, filter) ----------
+
+struct FloorObstacle { float x, z, radius; };
 
 static const FloorObstacle FLOOR_OBSTACLES[] = {
-    {  0.4f, -3.6f, 3.0f },   // shipwreck
-    { -6.4f, -1.0f, 3.2f },   // left reef rock cluster
-    {  6.2f, -1.0f, 3.2f },   // right reef rock cluster
+    {  0.0f, -2.5f, 2.8f },   // center castle
+    { -6.5f, -2.0f, 3.3f },   // left waterfall rock formation
+    {  5.4f, -2.0f, 3.0f },   // right shipwreck + chest
     {  8.8f, -6.4f, 1.6f }    // back-right filter column
 };
 
@@ -329,8 +347,6 @@ static float tailLength(float a, float fork) {
     return 1.25f * (1.0f - fork * edge * edge);
 }
 
-// ---------- Scale texture ----------
-
 static GLuint scaleTexture() {
     static GLuint tex = 0;
     if (tex) return tex;
@@ -345,7 +361,7 @@ static GLuint scaleTexture() {
             float lx = std::fmod(x + ox, (float)CELL) / CELL;
             float ly = (y % CELL) / (float)CELL;
             float d = std::sqrt((lx - 0.5f) * (lx - 0.5f) + ly * ly);
-            float shade = 0.85f + 0.15f * clamp01((d - 0.35f) / 0.15f);
+            float shade = 0.88f + 0.12f * clamp01((d - 0.35f) / 0.15f);
             unsigned char c = (unsigned char)(shade * 255.0f);
             int i = (y * N + x) * 3;
             img[i] = img[i + 1] = img[i + 2] = c;
@@ -413,9 +429,12 @@ Fish::Fish(float startX, float startY, float startZ, float scale, const FishSpec
     x = startX; y = startY; z = startZ;
     heading = (float)(rand() % 360);
     targetHeading = heading;
-    speed = (species.bodyType == FishBodyType::Pufferfish)
-        ? 0.45f
-        : (species.bodyType == FishBodyType::Stingray ? 0.75f : 0.85f + (rand() % 10) / 10.0f);
+    if (species.bodyType == FishBodyType::Jellyfish)      speed = 0.25f;
+    else if (species.bodyType == FishBodyType::SeaTurtle) speed = 0.65f;
+    else if (species.bodyType == FishBodyType::Pufferfish) speed = 0.45f;
+    else if (species.bodyType == FishBodyType::Stingray)  speed = 0.72f;
+    else                                                  speed = 0.85f + (rand() % 10) / 10.0f;
+
     cruiseY = startY;
     verticalPhase = (rand() % 628) / 100.0f;
     turnTimer = 2.0f + (rand() % 300) / 100.0f;
@@ -432,12 +451,15 @@ void Fish::update(float dt) {
     if (style.bodyType == FishBodyType::Stingray) {
         float floorY = sandHeight(x, z);
         y = floorY + 0.58f + std::sin(globalTime * 1.4f + verticalPhase) * 0.14f;
-    } else if (style.bodyType == FishBodyType::Pufferfish) {
-        y = cruiseY + std::sin(globalTime * 1.1f + verticalPhase) * 0.25f;
-        y = std::max(2.0f, std::min(y, WATER_LEVEL - 1.3f));
+    } else if (style.bodyType == FishBodyType::Jellyfish) {
+        y = cruiseY + std::sin(globalTime * 1.6f + verticalPhase) * 0.65f;
+        y = std::max(4.5f, std::min(y, WATER_LEVEL - 1.3f));
+    } else if (style.bodyType == FishBodyType::SeaTurtle) {
+        y = cruiseY + std::sin(globalTime * 1.2f + verticalPhase) * 0.35f;
+        y = std::max(5.0f, std::min(y, WATER_LEVEL - 1.4f));
     } else {
         y = cruiseY + std::sin(globalTime * speed * 0.7f + verticalPhase) * 0.38f;
-        y = std::max(1.2f, std::min(y, WATER_LEVEL - 1.4f));
+        y = std::max(1.4f, std::min(y, WATER_LEVEL - 1.4f));
     }
 
     float margin = (style.bodyType == FishBodyType::Stingray) ? 3.2f : 2.8f;
@@ -450,8 +472,7 @@ void Fish::update(float dt) {
     if (z > limitZ)  forceZ += limitZ - z;
     if (z < -limitZ) forceZ += -limitZ - z;
 
-    // Obstacle avoidance for floor-level objects (shipwreck, rock clusters, filter)
-    bool checkObstacles = (style.bodyType == FishBodyType::Stingray) || (y < 3.0f);
+    bool checkObstacles = (style.bodyType == FishBodyType::Stingray) || (y < 3.6f);
     if (checkObstacles) {
         float pad = (style.bodyType == FishBodyType::Stingray) ? 1.8f : 0.7f;
         for (const auto& obs : FLOOR_OBSTACLES) {
@@ -491,7 +512,6 @@ void Fish::update(float dt) {
     x += std::cos(radHeading) * speed * dt;
     z -= std::sin(radHeading) * speed * dt;
 
-    // Hard safety push-out so Stingray / low fish never clip into shipwreck or rocks
     if (checkObstacles) {
         float hardPad = (style.bodyType == FishBodyType::Stingray) ? 1.05f : 0.35f;
         for (const auto& obs : FLOOR_OBSTACLES) {
@@ -507,7 +527,7 @@ void Fish::update(float dt) {
         }
     }
 
-    float wallPad = (style.bodyType == FishBodyType::Stingray) ? 1.8f : 0.6f;
+    float wallPad = (style.bodyType == FishBodyType::Stingray) ? 1.8f : 0.7f;
     if (x >  TANK_WIDTH / 2.0f - wallPad) x =  TANK_WIDTH / 2.0f - wallPad;
     if (x < -TANK_WIDTH / 2.0f + wallPad) x = -TANK_WIDTH / 2.0f + wallPad;
     if (z >  TANK_DEPTH / 2.0f - wallPad) z =  TANK_DEPTH / 2.0f - wallPad;
@@ -620,7 +640,6 @@ void Fish::drawEyes(float phase) {
 
     for (int i = 0; i < 2; i++) {
         float eyeZ = centerLine + (eyePos[i].z - centerLine) * 0.85f;
-
         glPushMatrix();
         glTranslatef(eyePos[i].x, eyePos[i].y, eyeZ);
 
@@ -634,7 +653,6 @@ void Fish::drawEyes(float phase) {
         glTranslatef(0.015f, 0.02f, 0.02f * side[i]);
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeWhite);
         glutSolidSphere(0.014, 8, 8);
-
         glPopMatrix();
     }
 }
@@ -719,7 +737,6 @@ void Fish::drawCurvedFin(float scaleX, float scaleY, float scaleZ) {
         glVertex3f(px, py, 0.0f);
     }
     glEnd();
-
     glPopMatrix();
 }
 
@@ -786,12 +803,11 @@ void Fish::drawTail() {
     glEnable(GL_LIGHTING);
 }
 
-// ---------- Specialized Species: Pufferfish & Stingray ----------
+// ---------- Specialized Species ----------
 
 void Fish::drawPufferfish(float phase) {
     GLfloat bodyCol[] = { style.body[0], style.body[1], style.body[2], 1.0f };
     glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, bodyCol);
-
     glPushMatrix();
     glScalef(1.15f, 0.95f, 0.95f);
     glutSolidSphere(0.95, 22, 18);
@@ -807,14 +823,13 @@ void Fish::drawPufferfish(float phase) {
 
     GLfloat spotCol[] = { style.accent[0], style.accent[1], style.accent[2], 1.0f };
     glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, spotCol);
-    const float spots[10][3] = {
+    const float spots[8][3] = {
         { 0.35f,  0.65f,  0.35f}, { 0.35f,  0.65f, -0.35f},
         {-0.15f,  0.75f,  0.42f}, {-0.15f,  0.75f, -0.42f},
         {-0.55f,  0.55f,  0.45f}, {-0.55f,  0.55f, -0.45f},
-        { 0.00f,  0.88f,  0.00f}, {-0.45f,  0.82f,  0.00f},
-        { 0.10f,  0.30f,  0.82f}, { 0.10f,  0.30f, -0.82f}
+        { 0.00f,  0.88f,  0.00f}, {-0.45f,  0.82f,  0.00f}
     };
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 8; i++) {
         glPushMatrix();
         glTranslatef(spots[i][0], spots[i][1], spots[i][2]);
         glutSolidSphere(0.11, 8, 6);
@@ -844,7 +859,6 @@ void Fish::drawPufferfish(float phase) {
         drawCurvedFin(0.45f, 0.35f, 0.08f);
         glPopMatrix();
     }
-
     glPushMatrix();
     glTranslatef(-1.05f, 0.0f, 0.0f);
     glRotatef(tailAngle * 0.8f, 0.0f, 1.0f, 0.0f);
@@ -856,7 +870,6 @@ void Fish::drawPufferfish(float phase) {
 void Fish::drawStingray(float phase) {
     GLfloat bodyCol[] = { style.body[0], style.body[1], style.body[2], 1.0f };
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, bodyCol);
-
     const int segs = 28;
     const float R = 1.45f;
 
@@ -890,25 +903,14 @@ void Fish::drawStingray(float phase) {
     GLfloat spotCol[] = { style.accent[0], style.accent[1], style.accent[2], 1.0f };
     glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, spotCol);
     const float raySpots[8][2] = {
-        { 0.30f,  0.45f}, { 0.30f, -0.45f},
-        {-0.15f,  0.75f}, {-0.15f, -0.75f},
-        {-0.55f,  0.45f}, {-0.55f, -0.45f},
-        { 0.65f,  0.22f}, { 0.65f, -0.22f}
+        { 0.30f,  0.45f}, { 0.30f, -0.45f}, {-0.15f,  0.75f}, {-0.15f, -0.75f},
+        {-0.55f,  0.45f}, {-0.55f, -0.45f}, { 0.65f,  0.22f}, { 0.65f, -0.22f}
     };
     for (int i = 0; i < 8; i++) {
         glPushMatrix();
         glTranslatef(raySpots[i][0], 0.16f, raySpots[i][1]);
         glScalef(1.0f, 0.35f, 1.0f);
         glutSolidSphere(0.11, 8, 6);
-        glPopMatrix();
-    }
-
-    GLfloat eyeCol[] = { 0.05f, 0.05f, 0.05f, 1.0f };
-    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeCol);
-    for (int s = -1; s <= 1; s += 2) {
-        glPushMatrix();
-        glTranslatef(0.65f, 0.22f, 0.22f * s);
-        glutSolidSphere(0.06, 8, 6);
         glPopMatrix();
     }
 
@@ -926,6 +928,102 @@ void Fish::drawStingray(float phase) {
     glEnd();
 }
 
+void Fish::drawJellyfish(float phase) {
+    glPushAttrib(GL_ENABLE_BIT | GL_LIGHTING_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    float pulse = 1.0f + 0.14f * std::sin(globalTime * 2.6f + verticalPhase);
+
+    // Translucent glowing purple dome bell
+    GLfloat bellCol[]  = { style.body[0], style.body[1], style.body[2], 0.72f };
+    GLfloat bellEmit[] = { 0.45f, 0.18f, 0.65f, 1.0f };
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, bellCol);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, bellEmit);
+
+    glPushMatrix();
+    glScalef(1.0f * pulse, 0.72f / pulse, 1.0f * pulse);
+    glutSolidSphere(0.75, 18, 12);
+    glPopMatrix();
+
+    // Waving translucent tentacles hanging downward
+    glDisable(GL_LIGHTING);
+    glLineWidth(2.0f);
+    glColor4f(0.88f, 0.62f, 1.0f, 0.78f);
+    for (int t = 0; t < 8; t++) {
+        float a = t * (2.0f * (float)M_PI / 8.0f);
+        float rx = 0.36f * std::cos(a);
+        float rz = 0.36f * std::sin(a);
+        glBegin(GL_LINE_STRIP);
+        for (int i = 0; i <= 10; i++) {
+            float f = (float)i / 10.0f;
+            float swayX = std::sin(globalTime * 2.8f + verticalPhase + t + f * 3.5f) * 0.22f * f;
+            float swayZ = std::cos(globalTime * 2.4f + verticalPhase + t + f * 3.0f) * 0.22f * f;
+            glVertex3f(rx + swayX, -0.25f - f * 2.1f, rz + swayZ);
+        }
+        glEnd();
+    }
+    glPopAttrib();
+}
+
+void Fish::drawSeaTurtle(float phase) {
+    // Domed carapace shell
+    GLfloat shellCol[] = { style.body[0], style.body[1], style.body[2], 1.0f };
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, shellCol);
+    glPushMatrix();
+    glScalef(1.35f, 0.58f, 1.05f);
+    glutSolidSphere(0.90, 18, 12);
+    glPopMatrix();
+
+    // Cream belly plate
+    GLfloat bellyCol[] = { style.belly[0], style.belly[1], style.belly[2], 1.0f };
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, bellyCol);
+    glPushMatrix();
+    glTranslatef(0.0f, -0.18f, 0.0f);
+    glScalef(1.15f, 0.25f, 0.88f);
+    glutSolidSphere(0.85, 14, 10);
+    glPopMatrix();
+
+    // Head + eyes
+    GLfloat skinCol[] = { style.fin[0], style.fin[1], style.fin[2], 1.0f };
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, skinCol);
+    glPushMatrix();
+    glTranslatef(1.25f, 0.08f, 0.0f);
+    glScalef(0.50f, 0.36f, 0.38f);
+    glutSolidSphere(0.85, 12, 10);
+    glPopMatrix();
+
+    GLfloat eyeCol[] = { 0.05f, 0.05f, 0.05f, 1.0f };
+    glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, eyeCol);
+    for (int s = -1; s <= 1; s += 2) {
+        glPushMatrix();
+        glTranslatef(1.48f, 0.16f, 0.22f * s);
+        glutSolidSphere(0.06, 8, 6);
+        glPopMatrix();
+    }
+
+    // Flapping front flippers
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, skinCol);
+    float flap = std::sin(globalTime * 2.8f + verticalPhase) * 26.0f;
+    for (int s = -1; s <= 1; s += 2) {
+        glPushMatrix();
+        glTranslatef(0.45f, -0.05f, 0.85f * s);
+        glRotatef(flap * s, 1.0f, 0.0f, 0.0f);
+        glRotatef(-25.0f * s, 0.0f, 1.0f, 0.0f);
+        glScalef(0.45f, 0.12f, 1.05f);
+        glutSolidSphere(0.85, 10, 8);
+        glPopMatrix();
+
+        // Smaller rear flippers
+        glPushMatrix();
+        glTranslatef(-0.95f, -0.08f, 0.55f * s);
+        glRotatef(-flap * 0.4f * s, 1.0f, 0.0f, 0.0f);
+        glScalef(0.35f, 0.10f, 0.55f);
+        glutSolidSphere(0.75, 8, 6);
+        glPopMatrix();
+    }
+}
+
 void Fish::draw() {
     glPushMatrix();
     glTranslatef(x, y, z);
@@ -940,6 +1038,10 @@ void Fish::draw() {
         drawPufferfish(wavePhase);
     } else if (style.bodyType == FishBodyType::Stingray) {
         drawStingray(wavePhase);
+    } else if (style.bodyType == FishBodyType::Jellyfish) {
+        drawJellyfish(wavePhase);
+    } else if (style.bodyType == FishBodyType::SeaTurtle) {
+        drawSeaTurtle(wavePhase);
     } else {
         drawBody(wavePhase);
         drawEyes(wavePhase);

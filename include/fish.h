@@ -5,35 +5,35 @@
 enum class FishBodyType {
     Standard,
     Pufferfish,
-    Stingray
+    Stingray,
+    Jellyfish,
+    SeaTurtle
 };
 
-// Look of one kind of fish (colours, body shape, stripes, fins).
 struct FishSpecies {
-    float body[3];          // back colour
-    float belly[3];         // belly / side colour
-    float fin[3];           // fin and tail colour
-    float accent[3];        // stripe or lateral line colour
+    float body[3];
+    float belly[3];
+    float fin[3];
+    float accent[3];
 
-    float heightScale;      // body tallness (1.0 = normal)
-    float widthScale;       // body thickness (1.0 = normal)
-    float backStart;        // sin(v) where the back colour starts (lower = wider back)
+    float heightScale;
+    float widthScale;
+    float backStart;
 
-    int   stripeCount;      // number of vertical stripes (0 = none)
-    float stripeHalfWidth;  // half width of one stripe along the body (0..1)
-    float stripeOpacity;    // blend strength of vertical stripes (0..1)
-    bool  stripeBorder;     // crisp dark outline around vertical stripes (e.g. Clownfish)
-    bool  lateralLine;      // thin accent line along the side
-    bool  paletteMark;      // dark palette-shaped side marking (Blue Tang)
-    bool  dorsalFilament;   // long trailing dorsal banner (Moorish Idol)
+    int   stripeCount;
+    float stripeHalfWidth;
+    float stripeOpacity;
+    bool  stripeBorder;
+    bool  lateralLine;
+    bool  paletteMark;
+    bool  dorsalFilament;
 
-    float tailFork;         // 0 = round tail, 0.4 = deep fork
-    float dorsalHeight;     // height of the top fin
+    float tailFork;
+    float dorsalHeight;
 
-    FishBodyType bodyType;  // Standard parametric fish, Pufferfish, or Stingray
+    FishBodyType bodyType;
 };
 
-// Ready-made species
 FishSpecies speciesGoldfish();
 FishSpecies speciesTallStriped();
 FishSpecies speciesYellow();
@@ -50,8 +50,10 @@ FishSpecies speciesBlueDamsel();
 FishSpecies speciesBlackWhiteStriped();
 FishSpecies speciesPufferfish();
 FishSpecies speciesStingray();
+FishSpecies speciesJellyfish();
+FishSpecies speciesSeaTurtle();
+FishSpecies speciesAngelfish();
 
-// ---------- Fish body geometry helpers ----------
 float profileR(float u);
 float lateralOffset(float u, float phase);
 V3 bodyPoint(float u, float v, float phase, float heightScale = 1.0f, float widthScale = 1.0f);
@@ -85,5 +87,7 @@ private:
     void drawTail();
     void drawPufferfish(float phase);
     void drawStingray(float phase);
+    void drawJellyfish(float phase);
+    void drawSeaTurtle(float phase);
     void setFinMaterial(float fr, float fg, float fb);
 };

@@ -16,14 +16,178 @@ GLUquadric* quadric() {
 }
 
 void setMat(float r, float g, float b, float shine = 10.0f) {
-    GLfloat c[4]    = { r, g, b, 1.0f };
-    GLfloat spec[4] = { 0.12f, 0.12f, 0.12f, 1.0f };
+    GLfloat c[4]      = { r, g, b, 1.0f };
+    GLfloat spec[4]   = { 0.14f, 0.14f, 0.14f, 1.0f };
+    GLfloat noEmit[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, c);
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, spec);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, noEmit);
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, shine);
 }
 
-// Weathered sunken shipwreck with tapered hull, rails, and moss seated on sandHeight
+void setGlowMat(float r, float g, float b) {
+    GLfloat c[4] = { r, g, b, 1.0f };
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, c);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, c);
+}
+
+void drawCastle(float x, float z) {
+    float y0 = sandHeight(x, z);
+    glPushMatrix();
+    glTranslatef(x, y0 - 0.05f, z);
+
+    setMat(0.46f, 0.45f, 0.43f, 6.0f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.9f, 0.0f);
+    glScalef(3.4f, 1.8f, 2.2f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    setGlowMat(1.0f, 0.78f, 0.32f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.65f, 1.12f);
+    glScalef(0.65f, 1.05f, 0.12f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    struct Tower { float tx, tz, rad, h; };
+    const Tower towers[3] = {
+        {  0.0f, -0.1f, 0.62f, 3.6f },
+        { -1.45f, 0.35f, 0.48f, 2.7f },
+        {  1.45f, 0.35f, 0.48f, 2.7f }
+    };
+
+    for (const auto& t : towers) {
+        setMat(0.50f, 0.48f, 0.45f, 8.0f);
+        glPushMatrix();
+        glTranslatef(t.tx, 0.0f, t.tz);
+        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+        gluCylinder(quadric(), t.rad, t.rad * 0.92f, t.h, 14, 1);
+        glPopMatrix();
+
+        setMat(0.24f, 0.34f, 0.46f, 18.0f);
+        glPushMatrix();
+        glTranslatef(t.tx, t.h, t.tz);
+        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+        glutSolidCone(t.rad * 1.25f, 1.25f, 14, 2);
+        glPopMatrix();
+
+        setGlowMat(1.0f, 0.82f, 0.38f);
+        glPushMatrix();
+        glTranslatef(t.tx, t.h * 0.68f, t.tz + t.rad * 0.94f);
+        glScalef(0.22f, 0.36f, 0.12f);
+        glutSolidCube(1.0);
+        glPopMatrix();
+    }
+
+    setMat(0.5f, 0.5f, 0.5f);
+    glPopMatrix();
+}
+
+void drawWaterfall(float x, float z) {
+    float y0 = sandHeight(x, z);
+    glPushMatrix();
+    glTranslatef(x, y0, z);
+
+    setMat(0.26f, 0.30f, 0.26f, 6.0f);
+    const float tiers[3][4] = {
+        { -0.6f, 2.6f, -0.8f, 1.5f },
+        {  0.2f, 1.5f, -0.1f, 1.6f },
+        {  0.9f, 0.6f,  0.6f, 1.4f }
+    };
+    for (int i = 0; i < 3; i++) {
+        glPushMatrix();
+        glTranslatef(tiers[i][0], tiers[i][1], tiers[i][2]);
+        glScalef(tiers[i][3] * 1.25f, tiers[i][3] * 0.72f, tiers[i][3]);
+        glutSolidSphere(1.0, 12, 8);
+        glPopMatrix();
+    }
+
+    glPushAttrib(GL_ENABLE_BIT | GL_LIGHTING_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+
+    const int strips = 14;
+    glBegin(GL_QUAD_STRIP);
+    for (int i = 0; i <= strips; i++) {
+        float t = (float)i / strips;
+        float wy = 3.4f * (1.0f - t);
+        float wx = -0.3f + 1.9f * t;
+        float wz = -0.2f + 1.5f * t;
+        float shimmer = 0.55f + 0.35f * std::sin(globalTime * 8.0f - t * 14.0f);
+        float w = 0.45f + 0.25f * t;
+        glColor4f(0.80f, 0.96f, 1.0f, shimmer * 0.78f);
+        glVertex3f(wx - w * 0.4f, wy, wz + w * 0.4f);
+        glVertex3f(wx + w * 0.4f, wy, wz - w * 0.4f);
+    }
+    glEnd();
+    glPopAttrib();
+
+    glPopMatrix();
+}
+
+void drawClamWithPearl(float x, float z) {
+    float y0 = sandHeight(x, z);
+    glPushMatrix();
+    glTranslatef(x, y0 + 0.08f, z);
+    glRotatef(25.0f, 0.0f, 1.0f, 0.0f);
+
+    setMat(0.95f, 0.72f, 0.76f, 28.0f);
+    glPushMatrix();
+    glScalef(0.85f, 0.22f, 0.78f);
+    glutSolidSphere(1.0, 14, 10);
+    glPopMatrix();
+
+    glPushMatrix();
+    glTranslatef(0.0f, 0.42f, -0.52f);
+    glRotatef(-58.0f, 1.0f, 0.0f, 0.0f);
+    glScalef(0.85f, 0.20f, 0.78f);
+    glutSolidSphere(1.0, 14, 10);
+    glPopMatrix();
+
+    setGlowMat(1.0f, 0.98f, 0.90f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.28f, 0.05f);
+    glutSolidSphere(0.28, 14, 12);
+    glPopMatrix();
+
+    setMat(0.5f, 0.5f, 0.5f);
+    glPopMatrix();
+}
+
+void drawTreasureChest(float x, float z) {
+    float y0 = sandHeight(x, z);
+    glPushMatrix();
+    glTranslatef(x, y0 + 0.02f, z);
+    glRotatef(-28.0f, 0.0f, 1.0f, 0.0f);
+
+    setMat(0.36f, 0.22f, 0.11f, 12.0f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.38f, 0.0f);
+    glScalef(1.35f, 0.75f, 0.88f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    glPushMatrix();
+    glTranslatef(0.0f, 0.85f, -0.44f);
+    glRotatef(-48.0f, 1.0f, 0.0f, 0.0f);
+    glScalef(1.38f, 0.22f, 0.88f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    setGlowMat(1.0f, 0.84f, 0.18f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.74f, 0.04f);
+    glScalef(0.55f, 0.26f, 0.36f);
+    glutSolidSphere(1.0, 12, 8);
+    glPopMatrix();
+
+    setMat(0.5f, 0.5f, 0.5f);
+    glPopMatrix();
+}
+
 void drawShipwreck(float x, float z) {
     float y0 = sandHeight(x, z);
     glPushMatrix();
@@ -31,28 +195,22 @@ void drawShipwreck(float x, float z) {
     glRotatef(-18.0f, 0.0f, 1.0f, 0.0f);
     glRotatef(7.0f, 0.0f, 0.0f, 1.0f);
 
-    // Tapered weathered wooden hull (narrower at keel, wider at deck)
     setMat(0.30f, 0.22f, 0.15f, 5.0f);
     glBegin(GL_QUADS);
-    // Starboard (+Z) sloped hull side
     glNormal3f(0.0f, -0.25f, 0.97f);
     glVertex3f(-2.0f, 0.05f, 0.55f); glVertex3f(1.8f, 0.05f, 0.45f);
     glVertex3f( 2.1f, 1.05f, 0.85f); glVertex3f(-2.2f, 1.10f, 0.92f);
-    // Port (-Z) sloped hull side
     glNormal3f(0.0f, -0.25f, -0.97f);
     glVertex3f( 1.8f, 0.05f, -0.45f); glVertex3f(-2.0f, 0.05f, -0.55f);
     glVertex3f(-2.2f, 1.10f, -0.92f); glVertex3f( 2.1f, 1.05f, -0.85f);
-    // Stern transom
     glNormal3f(-1.0f, 0.0f, 0.0f);
     glVertex3f(-2.0f, 0.05f, -0.55f); glVertex3f(-2.0f, 0.05f, 0.55f);
     glVertex3f(-2.2f, 1.10f,  0.92f); glVertex3f(-2.2f, 1.10f, -0.92f);
-    // Wooden deck
     glNormal3f(0.0f, 1.0f, 0.0f);
     glVertex3f(-2.2f, 1.08f, -0.90f); glVertex3f(-2.2f, 1.08f, 0.90f);
     glVertex3f( 2.1f, 1.03f,  0.83f); glVertex3f( 2.1f, 1.03f, -0.83f);
     glEnd();
 
-    // Pointed bow prow
     glPushMatrix();
     glTranslatef(2.0f, 0.56f, 0.0f);
     glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
@@ -60,63 +218,16 @@ void drawShipwreck(float x, float z) {
     glutSolidCone(1.0, 1.45, 8, 2);
     glPopMatrix();
 
-    // Deck side rails & posts
     setMat(0.24f, 0.17f, 0.12f, 4.0f);
-    for (int s = -1; s <= 1; s += 2) {
-        glPushMatrix();
-        glTranslatef(-0.1f, 1.32f, 0.84f * s);
-        glScalef(3.8f, 0.07f, 0.07f);
-        glutSolidCube(1.0);
-        glPopMatrix();
-        for (float px = -1.8f; px <= 1.6f; px += 0.85f) {
-            glPushMatrix();
-            glTranslatef(px, 1.18f, 0.84f * s);
-            glScalef(0.07f, 0.28f, 0.07f);
-            glutSolidCube(1.0);
-            glPopMatrix();
-        }
-    }
-
-    // Raised stern cabin
-    setMat(0.26f, 0.19f, 0.13f, 5.0f);
-    glPushMatrix();
-    glTranslatef(-1.25f, 1.42f, 0.0f);
-    glScalef(1.55f, 0.72f, 1.28f);
-    glutSolidCube(1.0);
-    glPopMatrix();
-
-    // Broken main mast + tilted yardarm
-    setMat(0.22f, 0.16f, 0.11f, 4.0f);
     glPushMatrix();
     glTranslatef(0.45f, 1.00f, 0.0f);
     glRotatef(-82.0f, 1.0f, 0.0f, 0.0f);
     gluCylinder(quadric(), 0.075f, 0.045f, 2.45f, 8, 1);
     glPopMatrix();
 
-    glPushMatrix();
-    glTranslatef(0.45f, 2.45f, -0.75f);
-    glRotatef(18.0f, 1.0f, 0.0f, 0.0f);
-    gluCylinder(quadric(), 0.042f, 0.042f, 1.50f, 6, 1);
-    glPopMatrix();
-
-    // Soft green moss/algae patches
-    setMat(0.18f, 0.42f, 0.22f, 4.0f);
-    glPushMatrix();
-    glTranslatef(-0.35f, 1.12f, 0.45f);
-    glScalef(1.20f, 0.22f, 0.60f);
-    glutSolidSphere(0.52, 8, 6);
-    glPopMatrix();
-
-    glPushMatrix();
-    glTranslatef(1.25f, 1.00f, -0.32f);
-    glScalef(0.85f, 0.20f, 0.52f);
-    glutSolidSphere(0.48, 8, 6);
-    glPopMatrix();
-
     glPopMatrix();
 }
 
-// Dark vertical internal filter/intake column in the back-right corner (video_2)
 void drawFilterColumn() {
     const float fx =  TANK_WIDTH * 0.5f - 1.15f;
     const float fz = -TANK_DEPTH * 0.5f + 1.05f;
@@ -140,24 +251,17 @@ void drawFilterColumn() {
     gluCylinder(quadric(), 0.32f, 0.32f, yTop - yBot - 1.6f, 12, 1);
     glPopMatrix();
 
-    setMat(0.08f, 0.09f, 0.11f, 14.0f);
-    glPushMatrix();
-    glTranslatef(0.0f, yBot + 0.55f, 0.0f);
-    glScalef(0.88f, 1.35f, 0.88f);
-    glutSolidCube(1.0);
-    glPopMatrix();
-
     glPopMatrix();
 }
 
 void drawStarfish(float x, float z, float size, float yaw) {
-    setMat(0.92f, 0.44f, 0.18f, 6.0f);
+    setMat(0.98f, 0.45f, 0.12f, 6.0f);
     glPushMatrix();
     glTranslatef(x, sandHeight(x, z) + 0.05f, z);
     glRotatef(yaw, 0.0f, 1.0f, 0.0f);
     glNormal3f(0.0f, 1.0f, 0.0f);
     glBegin(GL_TRIANGLE_FAN);
-    glVertex3f(0.0f, 0.04f, 0.0f);
+    glVertex3f(0.0f, 0.05f, 0.0f);
     for (int i = 0; i <= 10; i++) {
         float a = i * (2.0f * (float)M_PI / 10.0f);
         float r = (i % 2 == 0) ? size : size * 0.42f;
@@ -167,22 +271,14 @@ void drawStarfish(float x, float z, float size, float yaw) {
     glPopMatrix();
 }
 
-void drawShell(float x, float z, float s, float r, float g, float b) {
-    setMat(r, g, b, 24.0f);
-    glPushMatrix();
-    glTranslatef(x, sandHeight(x, z) + 0.10f * s, z);
-    glScalef(s, s * 0.52f, s * 0.82f);
-    glutSolidSphere(0.5, 10, 8);
-    glPopMatrix();
-}
-
 } // namespace
 
 void drawDecor() {
-    drawShipwreck(0.4f, -3.6f);
+    drawCastle(0.0f, -2.5f);
+    drawWaterfall(-6.5f, -2.0f);
+    drawClamWithPearl(-7.0f, 3.6f);
+    drawShipwreck(5.4f, -2.0f);
+    drawTreasureChest(6.2f, 2.8f);
     drawFilterColumn();
-
-    drawStarfish(-3.6f, 2.2f, 0.55f, 25.0f);
-    drawShell(-4.8f, 3.2f, 0.42f, 0.94f, 0.88f, 0.80f);
-    drawShell( 4.2f, 3.0f, 0.38f, 0.92f, 0.84f, 0.78f);
+    drawStarfish(2.6f, 3.8f, 0.65f, 20.0f);
 }
