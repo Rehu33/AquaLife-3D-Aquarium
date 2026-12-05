@@ -96,6 +96,31 @@ void initGL() {
     glFogf(GL_FOG_DENSITY, 0.018f);
 }
 
+// Soft diagonal reflection strip on the front glass pane.
+// Alpha fades to 0 at the sides, top and bottom (per-vertex alpha blending).
+void glassStrip(float xBottom, float width, float slant, float peakAlpha, float hd, float H) {
+    const int rows = 4;
+    const float zf = hd + 0.02f;
+    for (int r = 0; r < rows; ++r) {
+        float t0 = (float)r / rows, t1 = (float)(r + 1) / rows;
+        float a0 = peakAlpha * std::sin((float)M_PI * t0);
+        float a1 = peakAlpha * std::sin((float)M_PI * t1);
+        float y0 = H * (0.06f + 0.88f * t0), y1 = H * (0.06f + 0.88f * t1);
+        float x0 = xBottom + slant * t0,     x1 = xBottom + slant * t1;
+        float h  = width * 0.5f;
+        glBegin(GL_QUADS);
+        glColor4f(1.0f, 1.0f, 1.0f, 0.0f); glVertex3f(x0,     y0, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, a0);   glVertex3f(x0 + h, y0, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, a1);   glVertex3f(x1 + h, y1, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, 0.0f); glVertex3f(x1,     y1, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, a0);   glVertex3f(x0 + h,     y0, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, 0.0f); glVertex3f(x0 + width, y0, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, 0.0f); glVertex3f(x1 + width, y1, zf);
+        glColor4f(1.0f, 1.0f, 1.0f, a1);   glVertex3f(x1 + h,     y1, zf);
+        glEnd();
+    }
+}
+
 void drawGlassTank() {
     glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT |
                  GL_DEPTH_BUFFER_BIT | GL_LINE_BIT);
@@ -119,6 +144,11 @@ void drawGlassTank() {
     glVertex3f( hw, 0, -hd); glVertex3f( hw, 0,  hd); glVertex3f( hw, H,  hd); glVertex3f( hw, H, -hd);
     glVertex3f( hw, 0,  hd); glVertex3f(-hw, 0,  hd); glVertex3f(-hw, H,  hd); glVertex3f( hw, H,  hd);
     glEnd();
+
+    glDisable(GL_FOG);
+    glassStrip(-hw * 0.62f,         1.6f, 2.2f, 0.20f, hd, H);
+    glassStrip(-hw * 0.62f + 2.2f,  0.5f, 2.2f, 0.14f, hd, H);
+    glassStrip( hw * 0.70f,         0.7f, 1.5f, 0.10f, hd, H);
 
     const float C[8][3] = {
         {-hw, 0, -hd}, { hw, 0, -hd}, { hw, 0,  hd}, {-hw, 0,  hd},
